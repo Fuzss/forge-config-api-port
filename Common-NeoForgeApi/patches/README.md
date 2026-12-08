@@ -82,8 +82,8 @@ SourceSpec(
 ```
 
 Two sources are configured: `neoforge` (`net.neoforged.neoforge`) and `fml`
-(`net.neoforged.fml`, from the FancyModLoader `loader` sources artifact). Versions come from the shared
-catalog (`neoforge.version`) and this project's catalog (`fancymodloader`).
+(`net.neoforged.fml`, from the FancyModLoader `loader` sources artifact). Versions come from this project's
+catalog (`neoforge` and `fancymodloader` in `gradle/libs.versions.toml`).
 
 ## `manifest` format
 
@@ -165,8 +165,10 @@ Patches are plain unified diffs applied with `patch -p1`, so the labels must be 
 
 Keep patches minimal and stable; they are re-applied on every upstream update, so small diffs conflict less:
 
-- **Do not add imports.** Reference relocated or helper types fully-qualified instead. This keeps the patch out
-  of the import block, which changes frequently upstream.
+- **Do not add imports for `fuzs.*` helper and service types;** reference them fully-qualified instead, which
+  keeps the patch out of the import block that changes frequently upstream. The one exception is an upstream
+  type with a matching `fuzs.*` shim (e.g. `net.neoforged.fml.Logging` →
+  `fuzs.forgeconfigapiport.impl.core.Logging`): swap that import so the call sites stay verbatim.
 - **Do not make javadoc/comment-only changes.** Dangling `@link`/`@value` warnings are acceptable.
 - Only **remove** imports for types that do not exist on the target platform.
 - **Prefer adding a method or class over patching a call site.** Adding is more stable than patching.
@@ -190,8 +192,7 @@ Keep patches minimal and stable; they are re-applied on every upstream update, s
 
 ### Update the upstream version
 
-1. Bump the version in the version catalog (`neoforge.version` in the shared catalog, or `fancymodloader` in
-   `gradle/libs.versions.toml`).
+1. Bump the version in the version catalog (`neoforge` in `gradle/libs.versions.toml`).
 2. `./gradlew :Common-NeoForgeApi:syncVendoredSources`
 3. If a patch no longer applies, the task aborts and prints the raw `patch` output; re-author the patch
    against the new upstream. `[changed]` owned files must be reviewed in

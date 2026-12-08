@@ -2,6 +2,8 @@
 
 fancymodloader = "12.0.17"
 forgegradle = "7.0.40"
+minecraftforge = "26.3-66.1.11"
+neoforge = "26.3.0.119"
 
 [libraries]
 

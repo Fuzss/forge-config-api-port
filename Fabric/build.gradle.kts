@@ -1,7 +1,6 @@
 import fuzs.multiloader.vendoredsources.CheckVendoredSourcesTask
 import fuzs.multiloader.vendoredsources.SourceSpec
 import fuzs.multiloader.vendoredsources.SyncVendoredSourcesTask
-import org.gradle.api.artifacts.VersionCatalogsExtension
 
 plugins {
     id("fuzs.multiloader.multiloader-convention-plugins-fabric")
@@ -43,11 +42,7 @@ multiloader {
     }
 }
 
-val neoforgeVendoredVersion: String = extensions.getByType<VersionCatalogsExtension>()
-    .named("sharedLibs")
-    .findVersion("neoforge.version")
-    .get()
-    .requiredVersion
+val neoforgeVendoredVersion: String = libs.versions.neoforge.get()
 val fmlVendoredVersion: String = libs.versions.fancymodloader.get()
 
 repositories {

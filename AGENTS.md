@@ -17,25 +17,62 @@ automatically. **Most of the non-obvious work happens in that sync system and it
 ```sh
 ./gradlew :Fabric:build                 # compile + drift check + jar
 ./gradlew :Common-NeoForgeApi:build
+./gradlew :Common-ForgeApi:build
 ./gradlew :NeoForge:build
 ./gradlew :Forge:compileJava
 ./gradlew :Fabric:compileJava           # fast compile only
 ./gradlew :Fabric:checkVendoredSources  # vendored-source drift check (part of `check`)
+./gradlew :Common-ForgeApi:checkVendoredSources
 ```
 
-Java version comes from the `sharedLibs` version catalog (`java` key). Upstream versions: NeoForge from
-`neoforge.version` in `sharedLibs`, FancyModLoader from `fancymodloader` in `gradle/libs.versions.toml`
-(`libs`).
+Java version (`java` key) and platform versions come from the `sharedLibs` version catalog; the checkout's own
+catalog (`libs`, `gradle/libs.versions.toml`) pins only the vendored upstream sources — see "Version catalog"
+below.
+
+## Version catalog
+
+Two version catalogs are in play, and they are deliberately independent:
+
+- `sharedLibs` — the shared `sharedcatalogs` version-catalog repository, one catalog per Minecraft branch,
+  selected through `project.libs` in `gradle.properties`. It carries the **platform** versions (NeoForge,
+  MinecraftForge, NeoForm, Fabric API, Mixin, …) and the Java toolchain version.
+- `libs` — this checkout's `gradle/libs.versions.toml`. It pins only the **vendored upstream sources** (and the
+  `forgegradle` plugin). The pins are independent of both the platform version and the Minecraft version on
+  purpose: a vendored source may stay on an older build — even one published for another Minecraft version —
+  until upstream publishes a build for the target.
+
+| key | source artifacts | refresh from |
+| --- | --- | --- |
+| `neoforge` | `net.neoforged:neoforge:<version>:sources` | the NeoForge Maven versions API `https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge`: the highest `<mc>.*` build (e.g. `26.3.0.118`), or the GitHub Packages PR build for an unreleased Minecraft version |
+| `minecraftforge` | `net.minecraftforge:forge:<version>:sources` and `net.minecraftforge:fmlcore:<version>:sources` | `https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml`: the `<mc>-<forge>` value (e.g. `26.3-66.1.9`); both artifacts must exist for the same value |
+| `fancymodloader` | `net.neoforged.fancymodloader:loader:<version>:sources` | the FML version the pinned NeoForge build depends on (read from its POM / module metadata), **never** the latest FancyModLoader release |
+| `forgegradle` | plugin `net.minecraftforge.gradle` | bump only when the platform build requires it |
+
+Rules:
+
+- A pin moves only once the matching `:sources` artifacts exist. Then run the owning module's
+  `syncVendoredSources` and review the resulting `patches/lock` and patch delta; `checkVendoredSources` is part
+  of every module's `check`.
+- `neoforge` / `minecraftforge` mirror the shared catalog's version formats (`<mc>.<build>` / `<mc>-<forge>`),
+  while the local key drops the `-version` suffix (`neoforge-version` → `neoforge`).
+- Never put platform versions or `*-min` floors in the local catalog. `Forge/build.gradle.kts` keeps reading
+  `sharedLibs.minecraftforge.forge`; the vendored pins are not a substitute for it.
+- Do not bump a pin merely because the shared catalog moved. Decoupling the vendored sources from the platform
+  version is exactly what the local pins are for.
 
 ## Vendored upstream sources
 
-Two modules currently vendor upstream sources, each as its own self-contained sync unit:
+Three modules currently vendor upstream sources, each as its own self-contained sync unit:
 
 - `Common-NeoForgeApi` — `net.neoforged.neoforge.common.{ModConfigSpec,TranslatableEnum}` and
   `net.neoforged.fml.config.IConfigSpec`.
 - `Fabric` — `net.neoforged.fml.config.{ConfigTracker,ConfigWatcher,LoadedConfig,ModConfig,ModConfigs}`,
   `net.neoforged.neoforge.client.gui.ConfigurationScreen`, and the config-sync network classes
   `net.neoforged.neoforge.network.{ConfigSync,configuration.{ICustomConfigurationTask,SyncConfig},payload.ConfigFilePayload}`.
+- `Common-ForgeApi` — `net.minecraftforge.common.ForgeConfigSpec` and
+  `net.minecraftforge.fml.config.IConfigSpec` (MinecraftForge `forge` / `fmlcore` sources). Like
+  `Common-NeoForgeApi` it is not relocated: these are the public `net.minecraftforge.*` API classes shipped to
+  Fabric and NeoForge, and it must **not** be added to the `Forge` platform module.
 
 `Common-NeoForgeApi` is shared by `Fabric` and `Forge`, so **it is not relocated**: these classes must keep
 their exact upstream packages (`net.neoforged.*`) so mods can use the NeoForge/Forge API across loaders. That is
@@ -62,6 +99,8 @@ target package, or `null` to keep the original package — sources jar). Sources
 
 - `neoforge` — `net.neoforged:neoforge:<version>:sources`, package root `net.neoforged.neoforge`.
 - `fml` — `net.neoforged.fancymodloader:loader:<version>:sources`, package root `net.neoforged.fml`.
+- `forge` — `net.minecraftforge:forge:<version>:sources`, package root `net.minecraftforge.common`.
+- `fmlcore` — `net.minecraftforge:fmlcore:<version>:sources`, package root `net.minecraftforge.fml`.
 
 All sync state lives in `<module>/patches/`:
 
@@ -122,10 +161,10 @@ A new patch is created by diffing a pristine upstream copy against your edited c
 
 ## Status
 
-- `Common-NeoForgeApi` (NeoForge API in common) and `Fabric` are migrated to `generated` + patched.
-- `Common-ForgeApi` (Forge API shim: `ForgeConfigSpec` + Forge `IConfigSpec`) is still `owned`/deferred.
-  Resolving the Forge sources requires a ForgeGradle/mavenizer context (`net.minecraftforge:forge` +
-  `net.minecraftforge:fmlcore`), which the common modules do not have.
+- `Common-NeoForgeApi` (NeoForge API in common), `Fabric` and `Common-ForgeApi` (Forge API shim) are migrated
+  to `generated` + patched.
+- `Common-ForgeApi` resolves the MinecraftForge sources from plain Maven (`net.minecraftforge:forge` +
+  `net.minecraftforge:fmlcore`), like the NeoForge ones; no ForgeGradle/mavenizer context is involved.
 
 ## Conventions and gotchas
 
