@@ -1,9 +1,9 @@
 [versions]
 
-fancymodloader = "12.0.17"
+fancymodloader = "13.0.0"
 forgegradle = "7.0.40"
 minecraftforge = "26.3-66.1.11"
-neoforge = "26.3.0.119"
+neoforge = "26.4.0.0-beta"
 
 [libraries]
 
