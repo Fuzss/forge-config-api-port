@@ -20,7 +20,7 @@ import java.nio.file.Path;
 public class ServerLifecycleHandler {
     public static final Identifier BEFORE_PHASE = ForgeConfigAPIPort.id("before");
     public static final Identifier AFTER_PHASE = ForgeConfigAPIPort.id("after");
-    private static final LevelResource SERVER_CONFIG_LEVEL_RESOURCE = new LevelResource("serverconfig");
+    private static final LevelResource SERVER_CONFIG_LEVEL_RESOURCE = new LevelResource("syncedconfig");
 
     public static void registerEventHandlers() {
         ServerLifecycleEvents.SERVER_STARTING.addPhaseOrdering(ServerLifecycleHandler.BEFORE_PHASE,
@@ -33,13 +33,13 @@ public class ServerLifecycleHandler {
     }
 
     public static void onServerStarting(MinecraftServer minecraftServer) {
-        ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.SERVER,
+        ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.SYNCED,
                 FabricLoader.getInstance().getConfigDir(),
                 getServerConfigPath(minecraftServer));
     }
 
     public static void onServerStopped(MinecraftServer minecraftServer) {
-        ConfigTracker.INSTANCE.unloadConfigs(ModConfig.Type.SERVER);
+        ConfigTracker.INSTANCE.unloadConfigs(ModConfig.Type.SYNCED);
         // this thread leads to dedicated servers hanging, this seems to work for that for now
         // clients are fine, they don't hang because of it
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
@@ -63,7 +63,7 @@ public class ServerLifecycleHandler {
                 Files.writeString(explanation, """
                                                Any server configs put in this folder will override the corresponding server config from <instance path>/config/<config path>.
                                                If the config being transferred is in a subfolder of the base config folder make sure to include that folder here in the path to the file you are overwriting.
-                                               For example if you are overwriting a config with the path <instance path>/config/ExampleMod/config-server.toml, you would need to put it in serverconfig/ExampleMod/config-server.toml
+                                               For example if you are overwriting a config with the path <instance path>/config/ExampleMod/config-server.toml, you would need to put it in syncedconfig/ExampleMod/config-server.toml
                                                """, StandardCharsets.UTF_8);
             } catch (IOException e) {
                 throw new RuntimeException(e);

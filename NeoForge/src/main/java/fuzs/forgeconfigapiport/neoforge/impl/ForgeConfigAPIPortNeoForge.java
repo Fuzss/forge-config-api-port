@@ -45,11 +45,11 @@ public class ForgeConfigAPIPortNeoForge {
             return;
         }
 
-        modContainer.registerConfig(ModConfig.Type.SERVER,
+        modContainer.registerConfig(ModConfig.Type.SYNCED,
                 new ModConfigSpec.Builder().comment("hello world").define("dummy_entry", true).next().build(),
                 "forgeconfigapiport-server-neoforge.toml");
         ForgeConfigRegistry.INSTANCE.register(modContainer.getModId(),
-                ModConfig.Type.SERVER,
+                ModConfig.Type.SYNCED,
                 new ForgeConfigSpec.Builder().translation("dummy_entry")
                         .comment("hello world")
                         .define("dummy_entry", true)

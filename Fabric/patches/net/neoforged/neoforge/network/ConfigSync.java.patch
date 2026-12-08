@@ -52,7 +52,7 @@
 -                    var config = event.getConfig();
 +                modBus.register(event -> {
 +                    var config = event;
-                     if (config.getType() != ModConfig.Type.SERVER) {
+                     if (config.getType() != ModConfig.Type.SYNCED) {
                          return;
                      }
 @@ -103,15 +106,15 @@

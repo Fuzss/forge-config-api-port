@@ -1,6 +1,6 @@
 [versions]
 
-fancymodloader = "12.0.0"
+fancymodloader = "12.0.17"
 forgegradle = "7.0.40"
 
 [libraries]

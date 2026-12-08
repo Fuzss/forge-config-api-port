@@ -40,8 +40,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.neoforged.fml.config.IConfigSpec;
 import org.apache.commons.io.FilenameUtils;
 import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -90,7 +90,7 @@ public class ConfigTracker {
 
         trackConfig(modConfig);
 
-        if (modConfig.getType() != ModConfig.Type.SERVER) {
+        if (modConfig.getType() != ModConfig.Type.SYNCED) {
             openConfig(modConfig, FabricLoader.getInstance().getConfigDir(), null);
         }
 
@@ -208,10 +208,10 @@ public class ConfigTracker {
         modConfig.setConfig(new LoadedConfig(newConfig, null, modConfig), fuzs.forgeconfigapiport.fabric.impl.core.ModConfigEventsHelper::onReloading); // TODO: should maybe be Loading on the first load?
     }
 
-    public void loadDefaultServerConfigs() {
-        configSets.get(ModConfig.Type.SERVER).forEach(modConfig -> {
+    public void loadDefaultSyncedConfigs() {
+        configSets.get(ModConfig.Type.SYNCED).forEach(modConfig -> {
             if (modConfig.loadedConfig != null) {
-                LOGGER.warn("Overwriting non-null config {} at path {} with default server config", modConfig.loadedConfig, modConfig.getFileName());
+                LOGGER.warn("Overwriting non-null config {} at path {} with default synced config", modConfig.loadedConfig, modConfig.getFileName());
             }
 
             modConfig.setConfig(new LoadedConfig(createDefaultConfig(modConfig.getSpec()), null, modConfig), fuzs.forgeconfigapiport.fabric.impl.core.ModConfigEventsHelper::onLoading);

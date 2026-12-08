@@ -65,11 +65,11 @@ public class ForgeConfigAPIPortFabric implements ModInitializer {
         }
 
         ConfigRegistry.INSTANCE.register(ForgeConfigAPIPort.MOD_ID,
-                ModConfig.Type.SERVER,
+                ModConfig.Type.SYNCED,
                 new ModConfigSpec.Builder().comment("hello world").define("dummy_entry", true).next().build(),
                 "forgeconfigapiport-server-neoforge.toml");
         ConfigRegistry.INSTANCE.register(ForgeConfigAPIPort.MOD_ID,
-                ModConfig.Type.SERVER,
+                ModConfig.Type.SYNCED,
                 new ForgeConfigSpec.Builder().comment("hello world").define("dummy_entry", true).next().build(),
                 "forgeconfigapiport-server-forge.toml");
     }

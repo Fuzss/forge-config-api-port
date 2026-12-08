@@ -36,9 +36,9 @@ public class ForgeConfigAPIPortFabricClient implements ClientModInitializer {
                 }
             });
 
-            // Unload SERVER configs only when disconnecting from a remote server
+            // Unload synced configs only when disconnecting from a remote server
             if (handler.getConnection() != null && !handler.getConnection().isMemoryConnection()) {
-                ConfigTracker.INSTANCE.unloadConfigs(ModConfig.Type.SERVER);
+                ConfigTracker.INSTANCE.unloadConfigs(ModConfig.Type.SYNCED);
             }
         });
     }

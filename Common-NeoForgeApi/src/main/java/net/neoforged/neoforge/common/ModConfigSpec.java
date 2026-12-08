@@ -1397,7 +1397,7 @@ public class ModConfigSpec implements IConfigSpec {
         /**
          * Require a game restart.
          * <p>
-         * Cannot be used for {@linkplain ModConfig.Type#SERVER server configs}.
+         * Cannot be used for {@linkplain ModConfig.Type#SYNCED server configs}.
          */
         GAME;
 

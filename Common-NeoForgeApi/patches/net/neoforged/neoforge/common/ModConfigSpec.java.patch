@@ -39,9 +39,9 @@
                  else
 @@ -1399,8 +1399,9 @@
           * <p>
-          * Cannot be used for {@linkplain ModConfig.Type#SERVER server configs}.
+          * Cannot be used for {@linkplain ModConfig.Type#SYNCED server configs}.
           */
--        GAME(ModConfig.Type.SERVER);
+-        GAME(ModConfig.Type.SYNCED);
 +        GAME;
  
 +        /*

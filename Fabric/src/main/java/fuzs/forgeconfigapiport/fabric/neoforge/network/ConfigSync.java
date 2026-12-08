@@ -55,7 +55,7 @@ public final class ConfigSync {
             configsToSync.put(connection, new LinkedHashMap<>());
         }
 
-        final Map<String, byte[]> configData = ModConfigs.getConfigSet(ModConfig.Type.SERVER).stream().collect(Collectors.toMap(ModConfig::getFileName, mc -> {
+        final Map<String, byte[]> configData = ModConfigs.getConfigSet(ModConfig.Type.SYNCED).stream().collect(Collectors.toMap(ModConfig::getFileName, mc -> {
             try {
                 return Files.readAllBytes(mc.getFullPath());
             } catch (IOException e) {
@@ -70,7 +70,7 @@ public final class ConfigSync {
 
     /**
      * Registers a listener for {@link ModConfigEvent.Reloading} for all mod busses,
-     * that will sync changes to server configs to connected clients.
+     * that will sync changes to server's synced configs to connected clients.
      */
     public static void registerEventListeners() {
         for (ModContainer modContainer : FabricLoader.getInstance().getAllMods()) {
@@ -78,7 +78,7 @@ public final class ConfigSync {
             if (modBus != null) {
                 modBus.register(event -> {
                     var config = event;
-                    if (config.getType() != ModConfig.Type.SERVER) {
+                    if (config.getType() != ModConfig.Type.SYNCED) {
                         return;
                     }
                     var loadedConfig = config.getLoadedConfig();

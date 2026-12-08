@@ -14,7 +14,7 @@
 +import java.util.function.Consumer;
 +import net.fabricmc.loader.api.ModContainer;
 +import net.neoforged.fml.config.IConfigSpec;
- import org.jetbrains.annotations.Nullable;
+ import org.jspecify.annotations.Nullable;
  
  public final class ModConfig {
 @@ -49,7 +49,7 @@
@@ -26,7 +26,7 @@
      }
  
      /**
-@@ -72,13 +72,13 @@
+@@ -71,13 +71,13 @@
          return loadedConfig != null ? loadedConfig.path() : null;
      }
  
@@ -42,7 +42,7 @@
          } finally {
              lock.unlock();
          }
-@@ -121,7 +121,7 @@
+@@ -120,7 +120,7 @@
          STARTUP;
  
          public String extension() {

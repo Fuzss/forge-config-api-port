@@ -20,7 +20,7 @@ public final class SpecValidator {
         if (spec instanceof ModConfigSpec) {
             forEachValue(((ModConfigSpec) spec).getValues().valueMap().values(), configValue -> {
                 if (configValue.getSpec().restartType() == ModConfigSpec.RestartType.GAME
-                        && modConfig.getType() == ModConfig.Type.SERVER) {
+                        && modConfig.getType() == ModConfig.Type.SYNCED) {
                     throw new IllegalArgumentException("Configuration value " + String.join(".", configValue.getPath())
                             + " defined in config " + modConfig.getFileName() + " has restart of type "
                             + configValue.getSpec().restartType() + " which cannot be used for configs of type "

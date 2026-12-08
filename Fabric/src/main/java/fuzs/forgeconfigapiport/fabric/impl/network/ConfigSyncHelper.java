@@ -19,7 +19,7 @@ public final class ConfigSyncHelper {
             ForgeConfigAPIPort.LOGGER.debug("Connected to a modded server.");
         } else {
             ForgeConfigAPIPort.LOGGER.debug("Connected to a vanilla server. Catching up missing behaviour.");
-            ConfigTracker.INSTANCE.loadDefaultServerConfigs();
+            ConfigTracker.INSTANCE.loadDefaultSyncedConfigs();
         }
     }
 }
