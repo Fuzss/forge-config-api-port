@@ -82,8 +82,9 @@ SourceSpec(
 ```
 
 Two sources are configured: `neoforge` (`net.neoforged.neoforge`) and `fml`
-(`net.neoforged.fml`, from the FancyModLoader `loader` sources artifact). Versions come from the shared
-catalog (`neoforge.version`) and this project's catalog (`fancymodloader`).
+(`net.neoforged.fml`, from the FancyModLoader `loader` sources artifact). Both versions come from this
+project's catalog (`neoforge` and `fancymodloader` in `gradle/libs.versions.toml`), while the platform
+version comes from the shared catalog.
 
 ## Relocation
 
@@ -211,8 +212,8 @@ Keep patches minimal and stable; they are re-applied on every upstream update, s
 
 ### Update the upstream version
 
-1. Bump the version in the version catalog (`neoforge.version` in the shared catalog, or `fancymodloader` in
-   `gradle/libs.versions.toml`).
+1. Bump the version in this project's catalog (`neoforge` and `fancymodloader` in
+   `gradle/libs.versions.toml`); the platform version comes from the shared catalog.
 2. `./gradlew :Fabric:syncVendoredSources`
 3. If a patch no longer applies, the task aborts and prints the raw `patch` output; re-author the patch
    against the new upstream. `[changed]` owned files must be reviewed in
