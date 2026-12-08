@@ -10,7 +10,8 @@
     "1.21.8": "fixes",
     "26.1.x": "maintained",
     "26.2.x": "fixes",
-    "26.3.x": "primary"
+    "26.3.x": "fixes",
+    "26.4.x": "primary"
   },
   "distributions": {
     "curseforge": {
