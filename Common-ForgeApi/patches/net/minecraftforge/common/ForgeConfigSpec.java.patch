@@ -1,0 +1,31 @@
+--- a/net/minecraftforge/common/ForgeConfigSpec.java
++++ b/net/minecraftforge/common/ForgeConfigSpec.java
+@@ -21,9 +21,8 @@
+ import java.util.regex.Pattern;
+ import java.util.stream.Collectors;
+ 
+-import net.minecraftforge.fml.Logging;
++import fuzs.forgeconfigapiport.impl.core.Logging;
+ import net.minecraftforge.fml.config.IConfigSpec;
+-import net.minecraftforge.fml.loading.FMLEnvironment;
+ import org.apache.commons.lang3.tuple.Pair;
+ import org.apache.logging.log4j.LogManager;
+ 
+@@ -678,7 +677,7 @@
+         public String buildComment() { return buildComment(List.of("unknown", "unknown")); }
+         public String buildComment(final List<String> path) {
+             if (comment.stream().allMatch(String::isBlank)) {
+-                if (FMLEnvironment.production)
++                if (!fuzs.forgeconfigapiport.impl.services.CommonAbstractions.INSTANCE.isDevelopmentEnvironment())
+                     LOGGER.warn(Logging.CORE, "Detected a comment that is all whitespace for config option {}, which causes obscure bugs in Forge's config system and will cause a crash in the future. Please report this to the mod author.",
+                             DOT_JOINER.join(path));
+                 else
+@@ -852,7 +851,7 @@
+             Objects.requireNonNull(spec, "Cannot get config value before spec is built");
+             // TODO: Remove this dev-time check so this errors out on both production and dev
+             // This is dev-time-only in 1.19.x, to avoid breaking already published mods while forcing devs to fix their errors
+-            if (!FMLEnvironment.production) {
++            if (fuzs.forgeconfigapiport.impl.services.CommonAbstractions.INSTANCE.isDevelopmentEnvironment()) {
+                 // When the above if-check is removed, change message to "Cannot get config value before config is loaded"
+                 if (spec.childConfig == null) {
+                     throw new IllegalStateException("""
