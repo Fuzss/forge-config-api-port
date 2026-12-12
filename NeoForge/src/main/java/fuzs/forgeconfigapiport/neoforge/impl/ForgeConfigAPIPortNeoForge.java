@@ -27,6 +27,10 @@ public class ForgeConfigAPIPortNeoForge {
     }
 
     private static void registerLoadingHandlers(IEventBus eventBus) {
+        if (!CommonAbstractions.INSTANCE.isDataGeneration()) {
+            return;
+        }
+
         eventBus.addListener((final GatherDataEvent.Client event) -> {
             event.addProvider((PackOutput output) -> {
                 // Set only the major version here to stay compatible across different minor Minecraft versions.

@@ -12,4 +12,6 @@ public interface CommonAbstractions {
             return Boolean.getBoolean(modId + ".isDevelopmentEnvironment");
         }
     }
+
+    boolean isDataGeneration();
 }

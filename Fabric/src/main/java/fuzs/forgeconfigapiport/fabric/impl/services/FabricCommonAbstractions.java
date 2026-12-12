@@ -9,4 +9,9 @@ public final class FabricCommonAbstractions implements CommonAbstractions {
     public boolean isDevelopmentEnvironment() {
         return FabricLoader.getInstance().isDevelopmentEnvironment();
     }
+
+    @Override
+    public boolean isDataGeneration() {
+        return System.getProperty("fabric-api.datagen") != null;
+    }
 }
