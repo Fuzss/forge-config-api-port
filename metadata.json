@@ -49,6 +49,7 @@
     },
     "platforms": [
         "fabric",
+        "forge",
         "neoforge"
     ]
 }
